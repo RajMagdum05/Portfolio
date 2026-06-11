@@ -10,6 +10,8 @@ export default function SmoothScroll({
 }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Escape hatch for automated testing / debugging: ?static disables Lenis.
+    if (window.location.search.includes("static")) return;
 
     const lenis = new Lenis({
       duration: 1.1,

@@ -1,57 +1,72 @@
 "use client";
 
+import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import Container from "@/components/ui/Container";
-import SectionHeader from "@/components/ui/SectionHeader";
 
-const PAGES = [
-  {
-    no: "Page 01",
-    note: "Day one. Optionals everywhere. The compiler refuses to let me make the mistakes I usually make. Annoying, then humbling, then — appreciated.",
-  },
-  {
-    no: "Page 02",
-    note: "SwiftUI clicks when I stop fighting it. Describe the state, let the view follow. Same lesson as product work: stop forcing, start observing.",
-  },
-  {
-    no: "Page 03",
-    note: "First real screen running on my own phone. It's rough. It's mine. Shipping something small beats reading something big.",
-  },
-  {
-    no: "Page 04",
-    note: "Rebuilt the whole layout in an evening — the second time you build something is when you actually learn it. Keeping this habit.",
-  },
-];
-
-export default function Swift() {
+/**
+ * Chapter 05 — Swift. Deliberately the shortest chapter.
+ * Not a showcase — an honest, present-tense note about learning
+ * the platform Raj admires most. Real screens drop into the frame
+ * the moment they exist; until then the frame tells the truth.
+ */
+export default function Swift({ screens }: { screens: string[] }) {
   return (
-    <section id="swift" className="relative py-32 md:py-44">
-      <Container>
-        <SectionHeader
-          number="06 — Swift"
-          title="Pages from a builder's notebook."
-          description="Not documentation — field notes. Learning Swift the only way I know how to learn anything: by building something real and writing down what surprised me."
-        />
+    <section id="swift" className="relative py-40 md:py-56">
+      <Container className="text-center">
+        <Reveal as="p" className="font-mono text-[11px] uppercase tracking-[0.3em] text-soft">
+          05 — Now learning
+        </Reveal>
+        <Reveal as="h2" delay={0.1} className="mt-8 font-serif text-3xl leading-[1.12] tracking-tight md:text-5xl">
+          Right now, I&apos;m learning to build for the platform I admire
+          most.
+        </Reveal>
+        <Reveal as="p" delay={0.2} className="mx-auto mt-6 max-w-md text-[16px] leading-[1.8] text-muted">
+          Exploring Swift and the Apple ecosystem — learning by building,
+          one screen at a time.
+        </Reveal>
 
-        <div className="mt-20 space-y-10 md:mt-28">
-          {PAGES.map((p, i) => (
-            <Reveal key={p.no} delay={0.05 * i}>
-              <div
-                className={`max-w-xl rounded-lg border border-line bg-[#0a0a09] p-7 md:p-9 ${
-                  i % 2 === 1 ? "md:ml-auto" : ""
-                }`}
-              >
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-faint">
-                  {p.no}
-                </p>
-                <p className="mt-4 font-serif text-lg leading-[1.7] text-foreground/85 md:text-xl">
-                  {p.note}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal delay={0.3} className="mt-20 flex justify-center">
+          <DeviceFrame screens={screens} />
+        </Reveal>
+
+        <Reveal as="p" delay={0.2} className="mx-auto mt-20 max-w-lg font-serif text-xl italic leading-[1.5] text-foreground/85 md:text-2xl">
+          Every new platform is another opportunity to understand how
+          people interact with technology.
+        </Reveal>
       </Container>
     </section>
+  );
+}
+
+function DeviceFrame({ screens }: { screens: string[] }) {
+  return (
+    <div className="relative aspect-[9/19] w-[min(68vw,280px)] overflow-hidden rounded-[2.6rem] border-[3px] border-foreground/80 bg-surface shadow-[0_24px_60px_-30px_rgba(28,25,23,0.35)]">
+      {/* notch */}
+      <span
+        aria-hidden
+        className="absolute left-1/2 top-3 z-10 h-[18px] w-[84px] -translate-x-1/2 rounded-full bg-foreground/80"
+      />
+      {screens.length > 0 ? (
+        <Image
+          src={screens[0]}
+          alt="The app in progress — first screens"
+          fill
+          sizes="280px"
+          className="object-cover"
+        />
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
+          <span className="block h-px w-10 bg-foreground/20" aria-hidden />
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-soft">
+            In progress
+          </p>
+          <p className="text-[13px] leading-[1.7] text-muted">
+            First build running in the simulator. Real screens will live
+            here soon.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

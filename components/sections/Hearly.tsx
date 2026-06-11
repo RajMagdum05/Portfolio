@@ -9,18 +9,25 @@ import {
   type MotionValue,
 } from "framer-motion";
 import Reveal from "@/components/Reveal";
+import Artifact from "@/components/Artifact";
+import ProjectHeader from "@/components/ProjectHeader";
+import SpreadDeck from "@/components/SpreadDeck";
 import Container from "@/components/ui/Container";
-import SectionHeader from "@/components/ui/SectionHeader";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+export type HearlyAssets = {
+  preview: boolean;
+  settings: boolean;
+  training: boolean;
+  empty: boolean;
+};
 
 /**
- * Sticky scene in three beats, driven by scroll:
- *  1. A room full of voices — yours in the center, others around it.
- *  2. The other voices flatten and fade: filtered out.
- *  3. What they said doesn't vanish — it appears as text.
+ * Chapter 04 — Hearly. The flagship story.
+ * The visitor experiences the problem before ever seeing the product:
+ * silence → the moment → the insight → the reveal → the transformation.
+ * Screenshots arrive only after the idea is understood.
  */
-export default function Hearly() {
+export default function Hearly({ assets }: { assets: HearlyAssets }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -28,103 +35,295 @@ export default function Hearly() {
     offset: ["start start", "end end"],
   });
 
-  // Beat 2: other voices fade and flatten
-  const othersOpacity = useTransform(scrollYProgress, [0.25, 0.45], [1, 0.12]);
-  const othersScaleY = useTransform(scrollYProgress, [0.25, 0.45], [1, 0.08]);
-  // Beat 3: transcript appears
-  const captionOpacity = useTransform(scrollYProgress, [0.55, 0.7], [0, 1]);
-  const captionY = useTransform(scrollYProgress, [0.55, 0.7], [16, 0]);
-  // Stage captions
-  const stage1 = useTransform(scrollYProgress, [0, 0.2, 0.3], [1, 1, 0]);
-  const stage2 = useTransform(scrollYProgress, [0.3, 0.42, 0.52, 0.6], [0, 1, 1, 0]);
-  const stage3 = useTransform(scrollYProgress, [0.6, 0.72], [0, 1]);
-
   return (
-    <section className="relative" id="hearly">
-      <div className="pt-32 md:pt-44">
-        <Container>
-          <SectionHeader
-            number="04 — Hearly"
-            title="In a loud room, your voice should still be yours."
+    <section id="hearly" className="relative">
+      {/* The five staged scenes, scroll-paced.
+          Reduced-motion readers get the same words sequentially instead. */}
+      {reduced ? (
+        <MobileStory />
+      ) : (
+        <>
+          <div ref={ref} className="relative hidden h-[420vh] md:block">
+            <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden px-6">
+              <SceneQuestion progress={scrollYProgress} />
+              <SceneMoment progress={scrollYProgress} />
+              <SceneInsight progress={scrollYProgress} />
+              <SceneReveal progress={scrollYProgress} />
+              <SceneTransformation progress={scrollYProgress} />
+            </div>
+          </div>
+          <div className="md:hidden">
+            <MobileStory />
+          </div>
+        </>
+      )}
+
+      {/* Scene 6 — artifacts, only now */}
+      <Container size="wide" className="pt-24 md:pt-8">
+        <ProjectHeader
+          eyebrow="04 — Flagship project · Browser extension"
+          name="Hearly"
+          tagline="Cut the noise. Keep the talk."
+        />
+        <Reveal className="mt-14">
+          <Artifact
+            src="/hearly_preview.png"
+            alt="Hearly — extension interface"
+            exists={assets.preview}
+            aspect="aspect-video"
+            sizes="(max-width: 768px) 92vw, 1024px"
           />
-        </Container>
-      </div>
-
-      {/* The sticky visualization */}
-      <div ref={ref} className="relative h-[320vh]">
-        <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-6">
-          <div className="flex items-end gap-[6px] md:gap-2" aria-hidden>
-            <VoiceCluster
-              count={9}
-              dim
-              opacity={reduced ? undefined : othersOpacity}
-              scaleY={reduced ? undefined : othersScaleY}
-            />
-            <VoiceCluster count={13} />
-            <VoiceCluster
-              count={9}
-              dim
-              opacity={reduced ? undefined : othersOpacity}
-              scaleY={reduced ? undefined : othersScaleY}
-            />
-          </div>
-
-          {/* Background speech rendered as text */}
-          <motion.div
-            style={
-              reduced
-                ? undefined
-                : { opacity: captionOpacity, y: captionY }
-            }
-            className="mt-12 max-w-md text-center"
+        </Reveal>
+        <div className="mt-4">
+          <SpreadDeck
+            cardClassName="w-[min(60vw,230px)] md:w-[280px]"
+            height="h-[400px] md:h-[460px]"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-faint">
-              Background speech → text
-            </p>
-            <p className="mt-3 rounded-lg border border-line bg-[#0a0a09] px-5 py-3 font-mono text-xs leading-relaxed text-muted">
-              &ldquo;…meeting moved to four&rdquo; · &ldquo;…has anyone seen
-              the charger&rdquo; · &ldquo;…it&apos;s starting to rain&rdquo;
-            </p>
-          </motion.div>
-
-          {/* Beat captions */}
-          <div className="absolute bottom-12 h-6 w-full text-center">
-            <Caption style={reduced ? undefined : { opacity: stage1 }}>
-              A room full of voices. Yours is the bright one.
-            </Caption>
-            <Caption style={reduced ? undefined : { opacity: stage2 }}>
-              Hearly filters the voices around you. Yours stays.
-            </Caption>
-            <Caption style={reduced ? undefined : { opacity: stage3 }}>
-              Nothing is lost — nearby speech becomes text.
-            </Caption>
-          </div>
+            {(
+              [
+                ["training", "Training Hearly to recognize one voice"],
+                ["settings", "Hearly settings — voice profile enrolled"],
+                ["empty", "Before enrollment — Hearly waiting to listen"],
+              ] as const
+            ).map(([key, alt]) => (
+              <Artifact
+                key={key}
+                src={`/hearly/${key}.png`}
+                alt={alt}
+                exists={assets[key]}
+                aspect="aspect-[4/5]"
+                sizes="(max-width: 768px) 60vw, 280px"
+                className="shadow-[0_20px_50px_-24px_rgba(28,25,23,0.35)]"
+              />
+            ))}
+          </SpreadDeck>
         </div>
-      </div>
+      </Container>
 
-      <Roadmap />
+      {/* Reflection */}
+      <Container size="narrow" className="py-32 text-center md:py-44">
+        <Reveal as="p" className="font-serif text-2xl leading-[1.4] tracking-tight md:text-3xl">
+          Hearly wasn&apos;t built to demonstrate technology.
+        </Reveal>
+        <Reveal as="p" delay={0.25} className="mt-6 font-serif text-2xl italic leading-[1.4] tracking-tight text-foreground/85 md:text-3xl">
+          It was built because one ordinary moment deserved a better
+          experience.
+        </Reveal>
+      </Container>
     </section>
   );
 }
 
-function Caption({
-  children,
-  style,
-}: {
-  children: React.ReactNode;
-  style?: React.ComponentProps<typeof motion.p>["style"];
-}) {
-  return (
-    <motion.p
-      style={style}
-      className="absolute inset-x-0 font-mono text-[11px] uppercase tracking-[0.3em] text-muted"
-    >
-      {children}
-    </motion.p>
+/* ————— staged scenes ————— */
+
+function useWindow(
+  progress: MotionValue<number>,
+  fadeIn: [number, number],
+  fadeOut?: [number, number]
+) {
+  return useTransform(
+    progress,
+    fadeOut ? [...fadeIn, ...fadeOut] : fadeIn,
+    fadeOut ? [0, 1, 1, 0] : [0, 1]
   );
 }
 
+function Stage({
+  opacity,
+  children,
+  className = "",
+}: {
+  opacity: MotionValue<number>;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      style={{ opacity }}
+      className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SceneQuestion({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useWindow(progress, [0.01, 0.06], [0.13, 0.17]);
+  return (
+    <Stage opacity={opacity}>
+      <p className="mb-12 font-mono text-[11px] uppercase tracking-[0.35em] text-soft">
+        04 — The flagship story
+      </p>
+      <Waveform />
+      <p className="mt-10 font-serif text-3xl leading-[1.2] tracking-tight md:text-4xl">
+        It started with a question.
+      </p>
+    </Stage>
+  );
+}
+
+function SceneMoment({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useWindow(progress, [0.19, 0.23], [0.33, 0.37]);
+  const lineTwo = useWindow(progress, [0.26, 0.3]);
+  return (
+    <Stage opacity={opacity}>
+      <p className="max-w-2xl font-serif text-3xl leading-[1.25] tracking-tight md:text-5xl">
+        During an online meeting, someone outside the room spoke to me.
+      </p>
+      <motion.p
+        style={{ opacity: lineTwo }}
+        className="mt-10 max-w-2xl font-serif text-3xl italic leading-[1.25] tracking-tight text-foreground/85 md:text-5xl"
+      >
+        Everyone on the call heard it.
+      </motion.p>
+    </Stage>
+  );
+}
+
+function SceneInsight({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useWindow(progress, [0.39, 0.43], [0.53, 0.57]);
+  return (
+    <Stage opacity={opacity}>
+      <p className="max-w-3xl font-serif text-3xl leading-[1.3] tracking-tight md:text-5xl">
+        What if meeting software understood{" "}
+        <em className="text-accent">who should be heard</em> — not just what
+        is heard?
+      </p>
+    </Stage>
+  );
+}
+
+function SceneReveal({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useWindow(progress, [0.59, 0.63], [0.71, 0.75]);
+  return (
+    <Stage opacity={opacity}>
+      <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-soft">
+        A browser extension
+      </p>
+      <p className="mt-6 font-serif font-bold text-6xl tracking-[-0.02em] md:text-8xl">
+        Hearly
+      </p>
+      <p className="mt-6 text-[16px] leading-[1.7] text-muted">
+        Cut the noise. Keep the talk.
+      </p>
+    </Stage>
+  );
+}
+
+function SceneTransformation({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useWindow(progress, [0.77, 0.81]);
+  // The signature moment: nearby voices flatten into readable text.
+  const othersScaleY = useTransform(progress, [0.84, 0.92], [1, 0.07]);
+  const othersOpacity = useTransform(progress, [0.84, 0.92], [1, 0.15]);
+  const chipOpacity = useTransform(progress, [0.9, 0.96], [0, 1]);
+  const chipY = useTransform(progress, [0.9, 0.96], [14, 0]);
+
+  return (
+    <Stage opacity={opacity}>
+      <div className="flex items-end gap-2" aria-hidden>
+        <VoiceCluster
+          count={9}
+          dim
+          opacity={othersOpacity}
+          scaleY={othersScaleY}
+        />
+        <VoiceCluster count={13} />
+        <VoiceCluster
+          count={9}
+          dim
+          opacity={othersOpacity}
+          scaleY={othersScaleY}
+        />
+      </div>
+
+      <motion.div
+        style={{ opacity: chipOpacity, y: chipY }}
+        className="mt-12 max-w-md"
+      >
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-soft">
+          Nearby conversation → text
+        </p>
+        <p className="mt-3 rounded-xl border border-line bg-surface px-5 py-3 font-mono text-[13px] leading-relaxed text-muted">
+          &ldquo;…the meeting moved to four&rdquo;
+        </p>
+      </motion.div>
+
+      <p className="mt-12 max-w-md text-[15px] leading-[1.7] text-muted">
+        Your voice carries the meeting. Nearby voices become quiet text —
+        nothing broadcast, nothing missed.
+      </p>
+    </Stage>
+  );
+}
+
+/* ————— mobile sequential story ————— */
+
+function MobileStory() {
+  return (
+    <div className="space-y-36 px-6 py-32 text-center">
+      <Reveal>
+        <div className="flex justify-center">
+          <Waveform />
+        </div>
+        <p className="mt-8 font-serif text-3xl leading-[1.2] tracking-tight">
+          It started with a question.
+        </p>
+      </Reveal>
+      <Reveal>
+        <p className="mx-auto max-w-md font-serif text-3xl leading-[1.25] tracking-tight">
+          During an online meeting, someone outside the room spoke to me.
+        </p>
+        <p className="mx-auto mt-6 max-w-md font-serif text-3xl italic leading-[1.25] text-foreground/85">
+          Everyone on the call heard it.
+        </p>
+      </Reveal>
+      <Reveal>
+        <p className="mx-auto max-w-md font-serif text-3xl leading-[1.3] tracking-tight">
+          What if meeting software understood{" "}
+          <em className="text-accent">who should be heard</em> — not just
+          what is heard?
+        </p>
+      </Reveal>
+      <Reveal>
+        <p className="font-mono text-[11px] uppercase tracking-[0.4em] text-soft">
+          A browser extension
+        </p>
+        <p className="mt-5 font-serif text-6xl tracking-[-0.02em]">Hearly</p>
+        <p className="mt-5 text-[16px] text-muted">
+          Cut the noise. Keep the talk.
+        </p>
+      </Reveal>
+      <Reveal>
+        <p className="mx-auto max-w-md text-[15px] leading-[1.7] text-muted">
+          Your voice carries the meeting. Nearby voices become quiet text —
+          nothing broadcast, nothing missed.
+        </p>
+      </Reveal>
+    </div>
+  );
+}
+
+/* ————— shared visuals ————— */
+
 const HEIGHTS = [22, 38, 56, 74, 88, 96, 88, 74, 56, 38, 22, 46, 64];
+
+function Waveform() {
+  return (
+    <div className="flex items-end gap-[5px]" aria-hidden>
+      {HEIGHTS.slice(0, 9).map((h, i) => (
+        <span
+          key={i}
+          className="voice-bar w-[3px] rounded-full bg-foreground/70"
+          style={{
+            height: h * 0.5,
+            animationDelay: `${(i * 137) % 900}ms`,
+            animationDuration: `${900 + ((i * 211) % 500)}ms`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 function VoiceCluster({
   count,
@@ -146,7 +345,7 @@ function VoiceCluster({
         <span
           key={i}
           className={`voice-bar w-[3px] rounded-full md:w-1 ${
-            dim ? "bg-foreground/25" : "bg-foreground/90"
+            dim ? "bg-foreground/30" : "bg-foreground/90"
           }`}
           style={{
             height: HEIGHTS[i % HEIGHTS.length] * (dim ? 0.7 : 1),
@@ -156,55 +355,5 @@ function VoiceCluster({
         />
       ))}
     </motion.div>
-  );
-}
-
-const VERSIONS = [
-  {
-    tag: "V1",
-    title: "Isolate",
-    text: "Real-time separation: your voice passes through, the room is filtered out.",
-  },
-  {
-    tag: "V1.5",
-    title: "Transcribe",
-    text: "Filtered speech isn't discarded — nearby conversation appears as live text.",
-  },
-  {
-    tag: "V2",
-    title: "Understand",
-    text: "Context-aware hearing: surfacing what matters from the room, when it matters.",
-  },
-];
-
-function Roadmap() {
-  return (
-    <div className="pb-32 md:pb-44">
-      <Container size="wide">
-        <Reveal as="p" className="font-mono text-[11px] uppercase tracking-[0.3em] text-faint">
-          Roadmap
-        </Reveal>
-        <div className="relative mt-12 grid gap-12 md:grid-cols-3 md:gap-8">
-          {/* Connecting line draws across on reveal */}
-          <motion.span
-            aria-hidden
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, margin: "-15% 0px" }}
-            transition={{ duration: 1.6, ease: EASE }}
-            className="absolute -top-4 hidden h-px w-full origin-left bg-foreground/20 md:block"
-          />
-          {VERSIONS.map((v, i) => (
-            <Reveal key={v.tag} delay={0.15 * i}>
-              <p className="font-serif text-4xl text-foreground/30">{v.tag}</p>
-              <h3 className="mt-4 font-serif text-xl tracking-tight">
-                {v.title}
-              </h3>
-              <p className="mt-3 text-sm leading-[1.8] text-muted">{v.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </Container>
-    </div>
   );
 }

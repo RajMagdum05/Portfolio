@@ -1,204 +1,120 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import Magnetic from "@/components/Magnetic";
+import { useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { EASE } from "@/lib/motion";
 
-const NAV_ITEMS = [
-  { label: "Home", href: "#hero", id: "hero" },
-  { label: "About", href: "#about", id: "about" },
-  { label: "Journey", href: "#journey", id: "journey" },
-  { label: "Yumyoo", href: "#yumyoo", id: "yumyoo" },
-  { label: "Hearly", href: "#hearly", id: "hearly" },
-  { label: "Learning", href: "#learning", id: "learning" },
-  { label: "Swift", href: "#swift", id: "swift" },
-  { label: "Reflection", href: "#reflection", id: "reflection" },
+/**
+ * Navigation for a film, not a website:
+ * a hairline timeline that quietly promises "this has an end",
+ * and a single understated index for return visitors.
+ * First-time visitors are never invited to skip ahead.
+ */
+const CHAPTERS = [
+  { n: "01", label: "Opening", id: "opening" },
+  { n: "02", label: "Meet Raj", id: "meet-raj" },
+  { n: "03", label: "Learning to listen", id: "listening" },
+  { n: "04", label: "Hearly", id: "hearly" },
+  { n: "05", label: "Swift", id: "swift" },
+  { n: "06", label: "Learning to learn", id: "learning" },
+  { n: "07", label: "That includes me", id: "transformation" },
+  { n: "08", label: "A conversation", id: "contact" },
 ];
 
 export default function Navigation() {
-  const [activeId, setActiveId] = useState("hero");
   const [isOpen, setIsOpen] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const { scrollY } = useScroll();
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
 
-  // Hide nav on scroll down, show on scroll up
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const direction = latest - lastScrollY;
-    if (latest < 80) {
-      setVisible(true);
-    } else if (direction > 10) {
-      setVisible(false); // scrolling down
-    } else if (direction < -10) {
-      setVisible(true); // scrolling up
-    }
-    setLastScrollY(latest);
+  const timeline = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
   });
 
-  // Track active section with IntersectionObserver
-  useEffect(() => {
-    const observerOptions = {
-      root: null,
-      rootMargin: "-40% 0px -40% 0px", // Trigger when section occupies the middle of viewport
-      threshold: 0,
-    };
-
-    const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveId(entry.target.id);
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(handleIntersection, observerOptions);
-
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
+  const goTo = (id: string) => {
     setIsOpen(false);
-    const targetEl = document.querySelector(href);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <>
-      {/* Desktop Header Navigation */}
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: visible ? 0 : -100, opacity: visible ? 1 : 0 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-40 hidden w-full px-6 py-6 md:block"
+      {/* The film's timeline */}
+      <motion.div
+        aria-hidden
+        style={reduced ? undefined : { scaleX: timeline }}
+        className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-foreground/40"
+      />
+
+      {/* Monogram — quiet way home */}
+      <button
+        onClick={() => goTo("opening")}
+        aria-label="Back to the beginning"
+        className="fixed left-5 top-4 z-50 font-serif text-lg tracking-tight text-foreground/70 transition-colors duration-300 hover:text-foreground md:left-8 md:top-6"
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-line bg-background/30 px-6 py-3.5 backdrop-blur-lg">
-          <a
-            href="#hero"
-            onClick={(e) => handleLinkClick(e, "#hero")}
-            data-cursor
-            className="font-serif text-lg tracking-tight text-foreground transition-opacity hover:opacity-80"
-          >
-            RM
-          </a>
+        RM
+      </button>
 
-          <nav className="flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <div key={item.id} className="relative">
-                  <a
-                    href={item.href}
-                    onClick={(e) => handleLinkClick(e, item.href)}
-                    data-cursor
-                    className={`relative z-10 px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition-colors duration-300 ${
-                      isActive ? "text-background" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavBackground"
-                      className="absolute inset-0 z-0 rounded-full bg-foreground"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-        </div>
-      </motion.header>
+      {/* Index trigger */}
+      <button
+        onClick={() => setIsOpen(true)}
+        aria-label="Open chapter index"
+        className="fixed right-5 top-4 z-50 rounded-full border border-line bg-background/60 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted backdrop-blur-md transition-colors duration-300 hover:text-foreground md:right-8 md:top-6"
+      >
+        Index
+      </button>
 
-      {/* Mobile Menu Trigger */}
-      <div className="fixed top-6 right-6 z-50 md:hidden">
-        <Magnetic strength={0.4}>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle Menu"
-            data-cursor
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-background/50 backdrop-blur-md text-foreground focus:outline-none"
-          >
-            <div className="relative flex h-4 w-5 flex-col justify-between">
-              <motion.span
-                animate={isOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="h-0.5 w-full bg-foreground origin-left"
-              />
-              <motion.span
-                animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-                transition={{ duration: 0.2 }}
-                className="h-0.5 w-full bg-foreground"
-              />
-              <motion.span
-                animate={isOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="h-0.5 w-full bg-foreground origin-left"
-              />
-            </div>
-          </button>
-        </Magnetic>
-      </div>
-
-      {/* Mobile Navigation Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-background/90 px-8 backdrop-blur-xl md:hidden"
+            transition={{ duration: 0.35 }}
+            className="fixed inset-0 z-[60] flex flex-col justify-center overflow-y-auto bg-background/95 px-8 backdrop-blur-xl"
           >
-            <nav className="flex flex-col gap-6">
-              {NAV_ITEMS.map((item, index) => {
-                const isActive = activeId === item.id;
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 15 }}
-                    transition={{ delay: index * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <a
-                      href={item.href}
-                      onClick={(e) => handleLinkClick(e, item.href)}
-                      data-cursor
-                      className="group relative flex items-center justify-between py-2 border-b border-line"
-                    >
-                      <span
-                        className={`font-serif text-3xl transition-colors duration-300 ${
-                          isActive ? "text-accent" : "text-muted group-hover:text-foreground"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                      <span className="font-mono text-xs text-faint">
-                        0{index + 1}
-                      </span>
-                    </a>
-                  </motion.div>
-                );
-              })}
-            </nav>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              transition={{ delay: 0.4 }}
-              className="absolute bottom-10 left-8 right-8 flex justify-between font-mono text-[9px] uppercase tracking-widest text-faint"
+            <button
+              onClick={() => setIsOpen(false)}
+              aria-label="Close chapter index"
+              className="fixed right-5 top-4 z-[61] rounded-full border border-line px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors duration-300 hover:text-foreground md:right-8 md:top-6"
             >
-              <span>Raj Magdum</span>
-              <span>© {new Date().getFullYear()}</span>
-            </motion.div>
+              Close
+            </button>
+
+            <nav className="mx-auto w-full max-w-xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-soft">
+                Chapters
+              </p>
+              <ol className="mt-6">
+                {CHAPTERS.map((c, i) => (
+                  <motion.li
+                    key={c.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ delay: 0.04 * i, duration: 0.5, ease: EASE }}
+                  >
+                    <button
+                      onClick={() => goTo(c.id)}
+                      className="group flex w-full items-baseline justify-between gap-6 border-b border-line py-4 text-left"
+                    >
+                      <span className="font-serif text-2xl leading-tight text-muted transition-colors duration-300 group-hover:text-foreground md:text-3xl">
+                        {c.label}
+                      </span>
+                      <span className="font-mono text-[11px] text-soft">
+                        {c.n}
+                      </span>
+                    </button>
+                  </motion.li>
+                ))}
+              </ol>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

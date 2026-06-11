@@ -8,7 +8,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export default function Reveal({
   children,
   delay = 0,
-  y = 16,
+  y = 10,
   className,
   as = "div",
 }: {

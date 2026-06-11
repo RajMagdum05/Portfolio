@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, Geist_Mono } from "next/font/google";
+import { Instrument_Serif, Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
-  axes: ["opsz"],
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 
 const inter = Inter({
-  variable: "--font-inter",
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "Raj Magdum — I start with people",
   description:
-    "A builder's story — entrepreneurship, Yumyoo, Hearly, reinforcement learning, and learning by building.",
+    "An interactive autobiography. How I think, learn, observe, and why I build — told through Yumyoo, Hearly, and the practice of paying attention.",
 };
 
 export default function RootLayout({
@@ -32,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${geistMono.variable} antialiased`}
+      className={`${instrumentSerif.variable} ${inter.variable} ${geistMono.variable} antialiased`}
     >
       <body>{children}</body>
     </html>

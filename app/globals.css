@@ -1,29 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050505;
-  --foreground: #f2f0ed;
-  --muted: #8a877f;
-  --faint: #55534d;
-  --line: rgba(242, 240, 237, 0.08);
-  --accent: #d8d3c8;
+  --bg: #f7f3ec;
+  --surface: #f1eae0;
+  --ink: #1c1917;
+  --ink-muted: #5c564e;
+  --ink-soft: #8a837a;
+  --line: rgba(28, 25, 23, 0.1);
+  --accent: #7a4a2b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-foreground: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--background);
+  background: var(--bg);
 }
 
 html.lenis,
@@ -36,52 +38,41 @@ html.lenis body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  position: relative;
+  /* One static warm wash — replaces the animated blur layers.
+     Identical warmth, near-zero GPU cost. */
+  background:
+    radial-gradient(60% 42% at 18% 12%, rgba(220, 207, 242, 0.16), transparent 70%),
+    radial-gradient(55% 40% at 85% 38%, rgba(215, 228, 210, 0.14), transparent 70%),
+    radial-gradient(60% 45% at 12% 78%, rgba(243, 221, 208, 0.16), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Subtle paper grain — the film texture */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  opacity: 0.015;
+  pointer-events: none;
+  z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: rgba(242, 240, 237, 0.92);
-  color: #050505;
+  background: var(--ink);
+  color: var(--bg);
 }
 
-/* Hide the native cursor only on precise pointers, where the custom cursor runs */
-@media (pointer: fine) {
-  body.custom-cursor,
-  body.custom-cursor a,
-  body.custom-cursor button {
-    cursor: none;
-  }
-}
-
-/* Slow ambient light behind the hero — light and motion, not graphics */
-@keyframes drift {
-  0% {
-    transform: translate3d(-6%, -4%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(5%, 6%, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-6%, -4%, 0) scale(1);
-  }
-}
-
-.hero-light {
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(38% 30% at 30% 35%, rgba(216, 211, 200, 0.07), transparent 70%),
-    radial-gradient(30% 26% at 72% 60%, rgba(216, 211, 200, 0.05), transparent 70%);
-  animation: drift 26s ease-in-out infinite;
-  will-change: transform;
-  pointer-events: none;
-}
-
+/* Quiet scroll cue at the foot of the opening scene */
 @keyframes scroll-hint {
   0% {
     transform: scaleY(0);
@@ -102,7 +93,7 @@ body {
 }
 
 .scroll-hint {
-  animation: scroll-hint 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: scroll-hint 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 /* Hearly voice bars */
@@ -123,7 +114,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-light,
   .scroll-hint,
   .voice-bar {
     animation: none;
